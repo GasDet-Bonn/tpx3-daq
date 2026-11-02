@@ -63,8 +63,10 @@ module tpx3_fec6 (
         output wire SELF_RSTN,
         output wire GBTSW,
         output wire SFP0_SDA,
-        output wire SFP0_SCL
-
+        output wire SFP0_SCL,
+        output wire Szinti_Sync_Clk,
+        output wire Szinti_Sync_Gnd0,
+        output wire Szinti_Sync_Gnd1
     );
 
     assign GOE = 1'b0;
@@ -74,6 +76,8 @@ module tpx3_fec6 (
     assign DATAUWIRE = 1'b0;
     assign SELF_RSTN = 1'b0;
     assign GBTSW = 1'b0;
+    assign Szinti_Sync_Gnd0 = 1'b0;
+    assign Szinti_Sync_Gnd1 = 1'b0;
     
     assign SFP0_SDA = 1'b1;
     assign SFP0_SCL = 1'b1;
@@ -122,7 +126,8 @@ module tpx3_fec6 (
         .TPX3_1_DataOut_P       (TPX3_1_DataOut_P       ),
         
         .ETH_STATUS_OK(ETH_STATUS_OK),
-        .RX_READY(RX_READY)
+        .RX_READY(RX_READY),
+        .Szinti_Sync(Szinti_Sync_Clk)
         
         );
 

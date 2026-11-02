@@ -109,8 +109,9 @@ module tpx3_sfp (
         output wire       ETH_STATUS_OK,
         output wire [7:0] RX_READY,
 
-        output wire Data_MUX_select
+        output wire Data_MUX_select,
     
+        output wire       Szinti_Sync
     );
 
 
@@ -136,6 +137,7 @@ module tpx3_sfp (
     wire CLK32_MMCM;
 	wire CLK640_MMCM;
     wire CLKBUS_MMCM;
+    wire CLK10_MMCM;
 
     // MMCM instance
     // 200 MHz in, 125 MHz out
@@ -160,7 +162,7 @@ module tpx3_sfp (
         .CLKOUT4_DIVIDE    (1          ),
         .CLKOUT4_DUTY_CYCLE(0.5        ),
         .CLKOUT4_PHASE     (0          ),
-        .CLKOUT5_DIVIDE    (1          ),
+        .CLKOUT5_DIVIDE    (64         ),
         .CLKOUT5_DUTY_CYCLE(0.5        ),
         .CLKOUT5_PHASE     (0          ),
         .CLKOUT6_DIVIDE    (1          ),
@@ -188,14 +190,20 @@ module tpx3_sfp (
         .CLKOUT3  ( CLKBUS_MMCM),
         .CLKOUT3B (            ),
         .CLKOUT4  ( CLK640_MMCM),
-        .CLKOUT5  (            ),
+        .CLKOUT5  ( CLK10_MMCM ),
         .CLKOUT6  (            ),
         .CLKFBOUT ( mmcm_clkfb ),
         .CLKFBOUTB(            ),
         .LOCKED   ( mmcm_locked)
     );
 
-    wire CLK40, CLK320, CLK32, CLK640;
+    wire CLK10, CLK40, CLK320, CLK32, CLK640;
+
+    BUFG clk_10mhz_bufg_inst (
+        .I(CLK10_MMCM),
+        .O(CLK10     )
+    );
+
     BUFG clk_40mhz_bufg_inst (
         .I(CLK40_MMCM),
         .O(CLK40     )
@@ -577,6 +585,19 @@ module tpx3_sfp (
 
     );
 
+    ODDR #(
+        .DDR_CLK_EDGE("OPPOSITE_EDGE"),
+        .INIT(1'b0),
+        .SRTYPE("SYNC")
+    ) ODDR_inst_TPX3_1_ClkIn40 (
+        .Q(Szinti_Sync),
+        .C(CLK10),
+        .CE(1'b1),
+        .D1(1'b0),
+        .D2(1'b1),
+        .R(1'b0),
+        .S(1'b0)
+    );
 
     wire ARB_READY_OUT,ARB_WRITE_OUT;
     wire [31:0] ARB_DATA_OUT;
