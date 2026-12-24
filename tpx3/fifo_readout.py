@@ -207,6 +207,7 @@ class FifoReadout(object):
                 dlist = []
                 while time() - time_read < self.readout_interval:
                     dlist.extend(self.read_data())
+                    sleep(0.001)  # data is buffered by the TCP thread, polling without a pause needs a full CPU core
                 data = np.asarray(dlist, dtype=np.uint32)
 
                 self._record_count += len(data)

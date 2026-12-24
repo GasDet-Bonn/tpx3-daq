@@ -21,6 +21,9 @@ from UI.GUI.converter.converter_manager import ConverterManager
 from UI.GUI.sim_producer.producer_sim_manager import ProducerSimManager
 
 
+# Redraw interval of the plot window. GLib.idle_add would redraw without any pause (100 % CPU).
+PLOT_INTERVAL_MS = 100
+
 class GUI_Plot1(Gtk.Window):
     def __init__(self, data_queue, startet_from = 'GUI', plottype = None, integration_length = None, color_depth = None, colorsteps = None):
         self.active = 'False'
@@ -64,11 +67,11 @@ class GUI_Plot1(Gtk.Window):
 
             if TPX3_datalogger.read_value('plottype') == 'normal':
                 self.plotwidget.change_colormap(colormap = self.plotwidget.fading_colormap(TPX3_datalogger.read_value('colorsteps')))
-                self.Tag = GLib.idle_add(self.plotwidget.update_plot)
+                self.Tag = GLib.timeout_add(PLOT_INTERVAL_MS, self.plotwidget.update_plot)
             elif TPX3_datalogger.read_value('plottype') == 'occupancy':
                 self.plotwidget.change_colormap(colormap = cm.viridis, vmax = TPX3_datalogger.read_value('color_depth'))
                 self.plotwidget.reset_occupancy()
-                self.Tag = GLib.idle_add(self.plotwidget.update_occupancy_plot)
+                self.Tag = GLib.timeout_add(PLOT_INTERVAL_MS, self.plotwidget.update_occupancy_plot)
 
         if self.started_from == 'CLI':
             self.plotwidget.set_plottype(plottype)
@@ -78,11 +81,11 @@ class GUI_Plot1(Gtk.Window):
 
             if plottype == 'normal':
                 self.plotwidget.change_colormap(colormap = self.plotwidget.fading_colormap(colorsteps))
-                self.Tag = GLib.idle_add(self.plotwidget.update_plot)
+                self.Tag = GLib.timeout_add(PLOT_INTERVAL_MS, self.plotwidget.update_plot)
             elif plottype == 'occupancy':
                 self.plotwidget.change_colormap(colormap = cm.viridis, vmax = color_depth)
                 self.plotwidget.reset_occupancy()
-                self.Tag = GLib.idle_add(self.plotwidget.update_occupancy_plot)
+                self.Tag = GLib.timeout_add(PLOT_INTERVAL_MS, self.plotwidget.update_occupancy_plot)
 
         self.show_all()
 
@@ -91,7 +94,7 @@ class GUI_Plot1(Gtk.Window):
         self.plotwidget.set_plottype('occupancy')
         self.plotwidget.change_colormap(colormap = cm.viridis, vmax = self.plotwidget.get_iteration_depth('occupancy.color'))
         self.plotwidget.reset_occupancy()
-        self.Tag = GLib.idle_add(self.plotwidget.update_occupancy_plot)
+        self.Tag = GLib.timeout_add(PLOT_INTERVAL_MS, self.plotwidget.update_occupancy_plot)
 
     def on_Slowbutton_clicked(self, widget):
         GLib.source_remove(self.Tag)
@@ -103,7 +106,7 @@ class GUI_Plot1(Gtk.Window):
         GLib.source_remove(self.Tag)
         self.plotwidget.set_plottype('normal')
         self.plotwidget.change_colormap(colormap = self.plotwidget.fading_colormap(self.plotwidget.get_iteration_depth('normal')))
-        self.Tag = GLib.idle_add(self.plotwidget.update_plot)
+        self.Tag = GLib.timeout_add(PLOT_INTERVAL_MS, self.plotwidget.update_plot)
 
     def plot_right_clicked(self, widget, event):
         if event.type == Gdk.EventType.BUTTON_PRESS and event.button == 3:
